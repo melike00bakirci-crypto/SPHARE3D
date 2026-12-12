@@ -63,7 +63,12 @@ DSSP_VERSION = "4.5.3"
 UNIPROT_ENTRY_URL = "https://rest.uniprot.org/uniprotkb/{acc}.json"
 #: The feature/xref fields this client actually consumes; UniProtKB returns
 #: only what is requested.
-UNIPROT_FIELDS = ("ft_domain,ft_region,ft_motif,ft_binding,ft_site,"
+#: `ft_transmem`, `ft_topo_dom` and `ft_intramem` are requested because the
+#: query, not only the type filter, was dropping membrane topology: without
+#: them UniProt never returns those features, so `_DOMAIN_FEATURE_TYPES` has
+#: nothing to admit. Verified against P16389 (6 + 8 + 2 features).
+UNIPROT_FIELDS = ("ft_domain,ft_transmem,ft_topo_dom,ft_intramem,"
+                  "ft_region,ft_motif,ft_binding,ft_site,"
                   "cc_disease,xref_interpro,xref_pfam,version")
 
 MYVARIANT_BATCH_URL = "https://myvariant.info/v1/variant"
@@ -75,7 +80,15 @@ MYVARIANT_BATCH_SIZE = 200
 
 #: UniProt feature `type` -> Stage E bucket. Anything not listed here is
 #: skipped for that bucket, never guessed into one.
-_DOMAIN_FEATURE_TYPES = {"Domain"}
+#: `Domain` alone misses every membrane protein. UniProt annotates a
+#: voltage-gated channel's S1-S6 as `Transmembrane` and its extracellular and
+#: cytoplasmic stretches as `Topological domain`, never as `Domain` -- KCNA2
+#: (P16389) has 6 + 8 + 2 of those and zero `Domain`, which is why
+#: `domains.tsv` came out empty for 49 of 71 genes in the ACMG SF batch. All
+#: three types fell through BOTH buckets, so admitting them here adds data
+#: without reclassifying anything that `_SITE_FEATURE_TYPES` already takes.
+_DOMAIN_FEATURE_TYPES = {"Domain", "Transmembrane", "Topological domain",
+                         "Intramembrane"}
 _SITE_FEATURE_TYPES = {
     "Region": "functional_region", "Motif": "functional_region",
     "Coiled coil": "functional_region", "Repeat": "functional_region",
