@@ -57,7 +57,7 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
 
     if args.version or args.command == "version":
-        print(f"SPHARE3D 2.0.0\ncode_version {code_version()}")
+        print(f"SPHARE3D 2.1.0\ncode_version {code_version()}")
         return 0
 
     if args.command == "validate-config":

@@ -3,6 +3,14 @@
 Draft paragraph for the manuscript. Every number below is taken verbatim from the run
 artefacts named at the end of this file; none of it is re-derived here.
 
+> **Why the version DOI is not written into this file.** A Zenodo version DOI does not
+> exist until its release is published, so a `CODE_AVAILABILITY.md` that names its own
+> version DOI is necessarily naming the *previous* release — which is exactly what happened
+> in `v2.0.0`, whose archived copy of this file pointed readers at the `v1.0.0` DOI. The
+> concept DOI has no such problem: it is stable, it is correct in every release, and it
+> resolves to the newest version. It is therefore the primary citation here, and the version
+> DOI is filled in once, at submission, against whatever release is current then.
+>
 > **Provenance note — read before citing.** `v2.0.0` is archived and is the release to
 > cite: version DOI [10.5281/zenodo.23810018](https://doi.org/10.5281/zenodo.23810018),
 > published 2026-10-30, under the same concept DOI
@@ -26,9 +34,11 @@ artefacts named at the end of this file; none of it is re-derived here.
 > **Code and data availability.** The analysis pipeline, SPHARE3D (Spatial Pathogenic
 > Hotspot Analysis and Region Extraction, in 3D; package `sphare3d`), is openly available at
 > https://github.com/melike00bakirci-crypto/SPHARE3D, released under the MIT licence, and
-> archived at Zenodo under DOI [10.5281/zenodo.23810018](https://doi.org/10.5281/zenodo.23810018)
-> (release `v2.0.0`; the concept DOI 10.5281/zenodo.22237975 always resolves to the latest
-> version). The pipeline is
+> archived at Zenodo under the concept DOI
+> [10.5281/zenodo.22237975](https://doi.org/10.5281/zenodo.22237975), which always resolves
+> to the most recent archived version. *[At submission, add the version DOI of the release
+> archived at that date — see the note below on why this file does not hard-code it.]* The
+> pipeline is
 > gene-independent: no step branches on a specific gene or protein, and every scientific
 > constant is fixed in a frozen, pre-registered configuration file whose SHA-256 digest is
 > recorded in each run.
