@@ -219,6 +219,15 @@ Run assembly, manifest, provenance, escalations and the determinism record.
 
 ## Output layout
 
+> **Which run directory to read.** Seven result roots sit side by side on disk and KCNA2
+> appears in sixteen run directories across eight `config_sha256` / `code_version`
+> combinations. **Cite `results_v3/` and nothing else** — see
+> [`docs/RESULTS_INDEX.md`](docs/RESULTS_INDEX.md) for what each root is, which are
+> superseded, and why `results_stageE/` holds a second KCNA2 result that disagrees with the
+> reported one. Each root also carries a `_READ_THIS_FIRST.txt` saying the same thing where
+> you meet it.
+
+
 ```
 results/<GENE>/<GENE>_<RUN_ID>/
 ├── README.txt
