@@ -3,13 +3,13 @@
 Draft paragraph for the manuscript. Every number below is taken verbatim from the run
 artefacts named at the end of this file; none of it is re-derived here.
 
-> **Why the version DOI is not written into this file.** A Zenodo version DOI does not
-> exist until its release is published, so a `CODE_AVAILABILITY.md` that names its own
-> version DOI is necessarily naming the *previous* release — which is exactly what happened
-> in `v2.0.0`, whose archived copy of this file pointed readers at the `v1.0.0` DOI. The
-> concept DOI has no such problem: it is stable, it is correct in every release, and it
-> resolves to the newest version. It is therefore the primary citation here, and the version
-> DOI is filled in once, at submission, against whatever release is current then.
+> **Why the concept DOI is the primary citation.** A Zenodo version DOI does not exist until
+> its release is published, so a `CODE_AVAILABILITY.md` that leads with its own version DOI
+> is necessarily naming the *previous* release — which is exactly what `v2.0.0` shipped, its
+> archived copy of this file pointing readers at the `v1.0.0` DOI. The concept DOI has no such
+> problem: it is stable, correct in every release, and resolves to the newest version. The
+> version DOI below it is informational, names the release current when this file was last
+> touched, and is the one thing here that goes stale by design.
 >
 > **Provenance note — read before citing.** `v2.0.0` is archived and is the release to
 > cite: version DOI [10.5281/zenodo.23810018](https://doi.org/10.5281/zenodo.23810018),
@@ -36,9 +36,10 @@ artefacts named at the end of this file; none of it is re-derived here.
 > https://github.com/melike00bakirci-crypto/SPHARE3D, released under the MIT licence, and
 > archived at Zenodo under the concept DOI
 > [10.5281/zenodo.22237975](https://doi.org/10.5281/zenodo.22237975), which always resolves
-> to the most recent archived version. *[At submission, add the version DOI of the release
-> archived at that date — see the note below on why this file does not hard-code it.]* The
-> pipeline is
+> to the most recent archived version. The release current at the time of writing is `v2.1.0`,
+> version DOI [10.5281/zenodo.25130480](https://doi.org/10.5281/zenodo.25130480), archived
+> 12 December 2026. *[Confirm at submission that this is still the newest release; the concept
+> DOI above needs no maintenance either way.]* The pipeline is
 > gene-independent: no step branches on a specific gene or protein, and every scientific
 > constant is fixed in a frozen, pre-registered configuration file whose SHA-256 digest is
 > recorded in each run.
