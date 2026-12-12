@@ -55,3 +55,89 @@ Subsequently, the final hotspot regions should undergo comprehensive biological 
 As an additional layer of biological interpretation, all pathogenic variants for which functional effects have been experimentally characterized should be systematically retrieved from the published literature and annotated according to their reported functional mechanism, including **\*\*Gain-of-Function (GOF)\*\***, **\*\*Loss-of-Function (LOF)\*\***, **\*\*Dominant-Negative (DN)\*\***, **\*\*Mixed\*\***, **\*\*Unclear\*\***, or **\*\*Not Experimentally Characterized\*\***. For each annotated variant, the supporting reference, experimental system, assay type, principal functional finding, and strength of evidence should be recorded to distinguish directly demonstrated mechanisms from inferred or weakly supported classifications. These functional labels should **\*\*not\*\*** be used during the primary hotspot or footprint discovery process, but should instead be overlaid onto the independently identified spatial regions after hotspot detection and validation, thereby avoiding circular reasoning. The distribution of functionally characterized variants across individual hotspots and footprints should then be summarized to determine whether particular three-dimensional regions are preferentially associated with specific functional mechanisms. When a sufficient number of experimentally characterized variants is available, an additional mechanism-specific spatial analysis may be performed to evaluate whether GOF, LOF, DN, or mixed-effect variants exhibit significant spatial segregation or enrichment within distinct structural regions of the protein.
 
 At the conclusion of the analysis, all intermediate and final outputs should be saved within a standardized, reproducible directory structure that can be directly applied to different genes without modification. Numerical results should be exported in machine-readable tabular formats (CSV or TSV), while analysis parameters, software versions, execution settings, and other metadata should be stored in structured JSON files. Detailed descriptions of the analytical methods, intermediate results, and final findings should be generated in Markdown and, where appropriate, PDF format. All visualizations should be saved in both high-resolution raster (PNG) and vector (SVG or PDF) formats. Protein structures, hotspot annotations, and footprint models should be exported in appropriate structural biology formats (PDB and/or mmCIF). In addition, all intermediate outputs—including quality control results, radius optimization analyses, Pareto optimization results, footprint evaluations, Leave-One-Out (LOO) validation results, hotspot analyses, and all calculations underlying the final decision process—should be stored as separate outputs, with every analysis parameter and execution setting comprehensively documented. This ensures that the workflow provides not only the final hotspot results but also a complete record of the entire analytical decision-making process, yielding a fully transparent, reproducible, and readily transferable framework applicable to any protein or gene.
+---
+
+# Implemented deviations from this specification
+
+**The text above is the original pre-registered specification and is deliberately left
+unedited.** It is cited throughout `config/pipeline.yaml` and `src/` as `METHOD_SPEC II.x`,
+and rewriting it to match the code would destroy the one thing it is for: making departures
+from the plan visible. Every departure is recorded here, with the decision document that
+authorised it. Where this section and the text above disagree, **this section describes what
+the code does.**
+
+## 1. The footprint radius is determined by containment, not selected by optimisation
+
+`DECISION-RFP-CONTAINMENT-0001`
+
+The specification asks for the footprint radius to be chosen from a multi-scale sweep: the
+footprint's geometric evolution characterised across increasing radii, candidates compared on
+compactness, convexity, connectivity, artificial bridging and expansion rate, and a
+Pareto-based multi-objective optimisation selecting the best overall geometric balance.
+
+**That procedure is retired.** `r_fp` is now the solution of a constraint rather than the
+winner of a search:
+
+- the evidence set `E` is the P/LP residues lying within `r_hot` of a significant centre
+- `r_fp` is the largest nearest-centre distance over `E`, rounded **up** to `step_fp_A`
+  (0.5 Å) — upward because rounding down would drop the binding residue out of the footprint
+- the domain therefore has exactly one member, and there is nothing to select among
+
+Why: the geometric objectives in the specification score the *shape* of the footprint, and
+none of them asks whether the footprint does its job. Compactness, connectivity and
+stability all reward a protein-sized blob, which is why a parsimony term had to be bolted on
+to hold them back. Containment replaces the question "which of these shapes is nicest?" with
+"what is the smallest region that contains the evidence?", which has exactly one answer.
+
+What survives from the specification: the geometric descriptors are still computed and
+reported, now **at the single determined radius**, as descriptors rather than objectives. The
+MST merge scales are still computed and reported as events. The coverage ≤ 0.50 QC rule still
+applies and failing it is terminal — there is no alternative candidate to retreat to.
+
+Known limitations of the replacement, measured and recorded rather than smoothed over:
+`r_fp ≤ r_hot` now holds **by construction** rather than as a finding, so `r_fp` inherits
+`r_hot`'s arbitrariness; `r_contain` is a maximum, so one residue sets it, and in 11 of 39
+footprint-producing genes that residue is a Tukey outlier; and a median of 56 % of evidence
+residues sit at distance exactly zero because centres tend to be P/LP residues themselves.
+Four alternatives were measured against the batch — the MST merge scale, the Tukey fence on
+evidence distances, the knee of the residue-count growth curve, and marginal enrichment
+against the protein's own pathogenic density — and the containment rule was kept deliberately.
+
+## 2. F10 is revoked; Stage C is not independent of Stage B
+
+Same decision. The specification's separation of the two radii implied the footprint
+determination could not see `r_hot`. Containment defines the evidence set *through* `r_hot`,
+so that separation is gone and the README no longer claims it. What remains is a type-level
+interlock, `ReadOnlyHotspotRadius`, narrowed to the one method that derives the evidence set,
+so `r_hot` cannot reach the geometry by any other path.
+
+## 3. The pair-correlation elevated set keeps its longest contiguous block
+
+`METHOD_SPEC II.2` as implemented in `src/sphare3d/spatial/domain.py`. The candidate `r_hot`
+domain is the **longest** contiguous run of the elevated set `E`, ties broken by the smallest
+start. Contiguity is load-bearing: the neighbouring-radius stability objective compares
+`S(r)` against `S(r ± step)`, so a non-contiguous domain would give every block edge the
+worst possible value on one of four objectives for a reason unrelated to the data.
+
+Measured consequence, recorded because the criterion is length rather than strength: in 3 of
+the 17 genes whose `E` has more than one block, the block kept is not the strongest — the
+discarded block exceeds it by 5.2× (`LMNA`), 2.3× (`SCN5A`) and 2.2× (`SMAD4`) in excess over
+the null, and in all three the kept block sits at a larger radius. No change has been applied.
+
+## 4. Permutation count
+
+`DECISION-B-DEFAULT-0001`. `B = 100,000`, not the 10,000 the specification's examples assume.
+
+## 5. Near-tie reporting
+
+`DECISION-NEAR-TIE-0001`. Severity is graded by closeness — MAJOR below 1 %, ADVISORY from
+1 % to 5 % — and the radius-separation condition that used to suppress the flag for adjacent
+radii is gone, because adjacency is where a tie is hardest to see. The flag is computed after
+the winner is chosen and never changes the selection.
+
+## 6. Stage E literature curation is out of scope for this build
+
+`DECISION-STAGE-E-SCOPE-0001`. The curation code, rubric and gate are implemented and tested;
+the literature *source* is not wired up, so every functional-mechanism label defaults to
+`Not_Experimentally_Characterized` as the non-result of an unrun search rather than as a
+negative finding, and says so in its warning.

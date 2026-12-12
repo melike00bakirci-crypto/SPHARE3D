@@ -170,11 +170,24 @@ diagnostic.
 
 `07_FOOTPRINT_RADIUS` · `08_FINAL_FOOTPRINT`
 
-An **independent** `r_fp` search — not bounded below by `r_hot`
-(`bound_below_by_r_hot: False`) — over MST merge scales and a multi-scale occupancy-grid sweep,
-scoring components, merge events, artificial bridging, compactness, convexity, connectivity,
-expansion rate and ARI stability. Candidates must satisfy the coverage ≤ 0.50 QC rule.
-Selection is again Pareto plus distance-to-ideal, producing `FP_original`.
+`r_fp` is **determined, not searched** (`DECISION-RFP-CONTAINMENT-0001`). The evidence set
+`E` is the P/LP residues lying within `r_hot` of a significant centre; `r_fp` is the largest
+nearest-centre distance over `E`, rounded **up** to the 0.5 Å grid so no member of `E` can
+fall outside. The domain therefore has exactly one member and there is nothing to select
+among.
+
+The retired machinery is gone: no MST-derived `[ρ_min, ρ_max]` search, no multi-scale sweep,
+no Pareto, no distance-to-ideal. The geometric descriptors — components, compactness,
+convexity, connectivity, bridging — are still computed and reported **at that one radius**,
+as descriptors rather than objectives. The coverage ≤ 0.50 QC rule still applies, and
+failing it is terminal: there is no alternative radius to fall back to, so the centres are
+kept and the footprint geometry is withheld.
+
+Because `E` is defined by an `r_hot` cutoff, `r_fp ≤ r_hot` holds **by construction**. Stage C
+is therefore *not* independent of Stage B — F10, which once prohibited `r_hot` from entering
+the footprint determination, is revoked. What survives of that prohibition is a type-level
+interlock (`ReadOnlyHotspotRadius`) narrowed to the single method that derives the evidence
+set.
 
 ### Stage D — geometric robustness · `footprint-robustness`
 
@@ -269,8 +282,8 @@ an overlay). A subset is **FROZEN** and asserted before every run:
 | `radius_domain.R_FLOOR` / `R_CEIL` / `step_hot_A` | `5.0` / `25.0` / `0.5` Å | Deterministic search domain |
 | `radius_domain.automatic_domain_expansion` | `False` | The domain cannot silently widen to find a hit |
 | `boundary_diagnostic.auto_widen_domain` | `False` | — |
-| `radius_selection` / `footprint_selection` | `min_max`, `L2`, `w_k = 1.0` | Identical selection rule both times |
-| `footprint_domain.bound_below_by_r_hot` | `False` | Stage C is genuinely independent of Stage B |
+| `radius_selection` | `min_max`, `L2`, `w_k = 1.0` | The selection rule for `r_hot`. `footprint_selection` keys survive in config but run over a one-point domain and decide nothing |
+| `footprint_domain.rho_max_rule` | `containment` | `r_fp` is the containment minimum over the evidence set, not a search result |
 | `footprint_qc.QC_F1_max_coverage` | `0.50` | A footprint cannot swallow the protein |
 | `robustness.rerun_hotspot_pipeline` | `False` | Stage D tests geometry, not significance |
 | `robustness.modify_clinvar_records` | `False` | — |
@@ -337,7 +350,7 @@ src/sphare3d/
 ├── data/           Stage A — ClinVar, classification, AlphaFold, QC, mapping
 ├── spatial/        Ripley's K, pair correlation, the structure-aware null
 ├── hotspot/        Stage B — radius scan, selection, permutation, FDR
-├── footprint/      Stages C & D — r_fp search, FP_original, robustness
+├── footprint/      Stages C & D — r_fp by containment, FP_original, robustness
 ├── robustness/     Perturbation and geometric profiling
 ├── annotation/     Stage E — annotation and functional-mechanism curation
 ├── reporting/      Manifest, summaries, review pack, figures
